@@ -37,28 +37,29 @@ function IOW:OnInitialize()
     self:RegisterChatCommand('iow', function() self.Config:OpenConfig(); end);
 
     if guildInvitesRestricted then
+        local function hidePopup(editBox)
+            editBox:GetParent():Hide();
+        end
         StaticPopupDialogs["IOWguildinvPopup"] = {
             text = "CTRL-C to copy guild invite command to invite %s",
             button1 = CLOSE,
             --- @param dialog StaticPopupTemplate
             --- @param data string
             OnShow = function(dialog, data)
-                local function HidePopup()
-                    dialog:Hide();
-                end
                 --- @type StaticPopupTemplate_EditBox
                 local editBox = dialog.GetEditBox and dialog:GetEditBox() or dialog.editBox;
-                editBox:SetScript('OnEscapePressed', HidePopup);
-                editBox:SetScript('OnEnterPressed', HidePopup);
                 editBox:SetScript('OnKeyUp', function(_, key)
-                    if IsControlKeyDown() and (key == 'C' or key == 'X') then
-                        HidePopup();
+                    AutoCompleteEditBox_OnKeyUp(editBox, key);
+                    if (dialog.which == "IOWguildinvPopup") and IsControlKeyDown() and ((key == 'C') or (key == 'X')) then
+                        dialog:Hide();
                     end
                 end);
                 editBox:SetMaxLetters(0);
                 editBox:SetText(SLASH_GUILD_INVITE1 .. " " .. data);
                 editBox:HighlightText();
             end,
+            EditBoxOnEnterPressed = hidePopup,
+            EditBoxOnEscapePressed = hidePopup,
             hasEditBox = true,
             editBoxWidth = 240,
             timeout = 0,
